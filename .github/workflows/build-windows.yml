@@ -1,0 +1,60 @@
+# Builds the Windows installer (.exe and .msi) for Msingi Accounting in the cloud.
+# Use: Actions tab -> "Build Windows installer" -> Run workflow. Download the files at the bottom of the finished run.
+# The installer built here is NOT code signed (signing needs your certificate; see WINDOWS_INSTALLER_AND_SIGNING.md), so Windows SmartScreen will warn.
+# The install smoke test is new and has never been run: if it fails, read its log first, it may need adjusting.
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Install npm packages
+        shell: bash
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+      - name: Run tests
+        shell: bash
+        run: |
+          npm test
+          npm run test:e2e
+      - name: Run printer (Rust) tests
+        shell: bash
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib
+      - name: Build installer
+        shell: bash
+        run: npm run tauri build -- --target x86_64-pc-windows-msvc
+      - name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p installers
+          B="src-tauri/target/x86_64-pc-windows-msvc/release/bundle"
+          find "$B" -type f \( -name "*-setup.exe" -o -name "*.msi" \) -exec cp {} installers/ \;
+          ls -la installers
+          test -n "$(ls installers)"
+      - name: Installer report (checksums and signature status)
+        shell: pwsh
+        run: ./scripts/verify-installer.ps1 -Bundle "src-tauri/target/x86_64-pc-windows-msvc/release/bundle" -Out "installers/installer-report.txt"
+      - name: Install smoke test (clean install, start, reinstall, uninstall keeps data)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $setup = Get-ChildItem installers -Filter "*-setup.exe" | Select-Object -First 1
+          ./scripts/installer-smoke-test.ps1 -Installer $setup.FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msingi-windows
+          path: installers/*
+          if-no-files-found: error

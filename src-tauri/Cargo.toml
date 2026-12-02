@@ -1,0 +1,30 @@
+[package]
+name = "msingi_accounting"
+version = "0.14.6"
+description = "Offline-first small business accounting"
+authors = ["GTN Global Network"]
+publish = false
+edition = "2021"
+
+[lib]
+name = "msingi_accounting_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "~2.12", features = [] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde_json = "1"
+# HTTPS to the fiscal provider (rustls, no system OpenSSL). v0.14.7 adds this and keyring: run `cargo metadata` once online to refresh Cargo.lock (the build scripts do).
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"
+
+# The provider API key is kept in the operating system's protected store.
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
+keyring = { version = "3", features = ["apple-native", "windows-native"] }

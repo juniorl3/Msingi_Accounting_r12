@@ -1,0 +1,36 @@
+{
+  "name": "msingi-accounting",
+  "private": true,
+  "version": "0.14.6",
+  "description": "Msingi Accounting - offline accounting and point of sale for small businesses",
+  "author": {
+    "name": "GTN Global Network"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc && vite build",
+    "tauri": "tauri",
+    "test": "node --experimental-strip-types tests/imports.test.ts && node --experimental-strip-types tests/accounting.test.ts && node --experimental-strip-types tests/release.test.ts && node --experimental-strip-types tests/itemsImport.test.ts && node --experimental-strip-types tests/sale.test.ts && node --experimental-strip-types tests/printer.test.ts && node --experimental-strip-types tests/receipt.test.ts && node --experimental-strip-types tests/escpos.test.ts && node --experimental-strip-types tests/insights.test.ts && node --experimental-strip-types tests/calendar.test.ts && node --experimental-strip-types tests/purchasing.test.ts && node --experimental-strip-types tests/dbRetry.test.ts && node --experimental-strip-types tests/returns.test.ts && node --experimental-strip-types tests/license.test.ts && node --experimental-strip-types tests/scan.test.ts && node --experimental-strip-types tests/about.test.ts && node --experimental-strip-types tests/keypad.test.ts && node --experimental-strip-types tests/employeeRules.test.ts && node --experimental-strip-types tests/pos.test.ts && node --experimental-strip-types tests/advances.test.ts && node --experimental-strip-types tests/health.test.ts && node --experimental-strip-types tests/fiscalCore.test.ts && node --experimental-strip-types tests/digitax.test.ts && node --experimental-strip-types tests/charts.test.ts && node --experimental-strip-types tests/tableExport.test.ts",
+    "test:e2e": "node --experimental-strip-types --experimental-sqlite --import ./tests/e2e/loader.mjs --no-warnings tests/e2e/run.test.ts && node --experimental-strip-types --experimental-sqlite --import ./tests/e2e/loader.mjs --no-warnings tests/e2e/native.test.ts && node --experimental-strip-types --experimental-sqlite --import ./tests/e2e/loader.mjs --no-warnings tests/e2e/fiscal.test.ts && node --experimental-strip-types --experimental-sqlite --import ./tests/e2e/loader.mjs --no-warnings tests/e2e/accountant.test.ts"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "~2.12.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "@tauri-apps/plugin-dialog": "^2.0.0",
+    "@tauri-apps/plugin-fs": "^2.0.0",
+    "jspdf": "^2.5.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.1"
+  }
+}

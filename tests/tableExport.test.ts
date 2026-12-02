@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { countText, exportRows, matchesQuery, parseAmount, safeFileName, toExcelHtml, toPrintHtml } from "../src/tableExport.ts";
+assert.equal(parseAmount("TSh 2,500"), 2500); assert.equal(parseAmount("TSh 729,438,500"), 729438500); assert.equal(parseAmount("(1,200)"), -1200); assert.equal(parseAmount("-3.5"), -3.5); assert.equal(parseAmount("0"), 0);
+for (const t of ["2026-10-01", "12%", "—", "Rice 1kg", "STK-000045", "80 kg", "", "1e5", "+255 700 000 000"]) assert.equal(parseAmount(t), t, t);
+assert.equal(parseAmount("12345678901234567890"), "12345678901234567890", "too large for a safe number stays text");
+assert.equal(matchesQuery("Animal feed 10kg  TSh 96,000", "feed 10KG"), true); assert.equal(matchesQuery("Animal feed", "rice"), false); assert.equal(matchesQuery("anything", "   "), true); assert.equal(matchesQuery("a b", "b a"), true);
+assert.equal(countText(5, 5), "5 rows"); assert.equal(countText(1, 1), "1 row"); assert.equal(countText(2, 9), "2 of 9 rows");
+assert.equal(safeFileName("Trial balance / Oct", "csv", "2026-12-02"), "Trial-balance-Oct-2026-12-02.csv"); assert.equal(safeFileName("???", "xls", "d"), "report-d.xls");
+const g = { headers: ["ITEM", "PRICE"], rows: [["Rice <1kg>", "TSh 3,500"], ["Beans & co", "TSh 1,200"]], footers: [["Total", "TSh 4,700"]] };
+assert.deepEqual(exportRows(g), [["ITEM", "PRICE"], ["Rice <1kg>", 3500], ["Beans & co", 1200], ["Total", 4700]]);
+const x = toExcelHtml("Items", g); assert.match(x, /Rice &lt;1kg&gt;/); assert.match(x, /Beans &amp; co/); assert.match(x, /<td x:num>3500<\/td>/); assert.doesNotMatch(x, /<1kg>/);
+const p = toPrintHtml("Items <report>", "1 Oct to 31 Oct", g); assert.match(p, /Items &lt;report&gt;/); assert.match(p, /<td class="t">Total<\/td>/); assert.match(p, /size:A4/);
+console.log("table export tests passed");
